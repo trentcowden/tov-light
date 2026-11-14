@@ -8,7 +8,8 @@ Tov is a minimalist Bible reader for the Light Phone, based on Tov, my minimalis
 - Works fully offline: the whole Bible ships with the tool in a speedy SQLite database, and the tool requests no permissions
 - No indents and nice paragraph spacing for easy reading
 - Navigate chapters with the left and right arrows in the bottom bar
-- Tap the chapter title to open the table of contents and jump to any book and chapter
+- Tap the chapter title to jump anywhere: type a reference like "ps 23" and the best match appears as you type, or browse the book list
+- Verse numbers that start a paragraph hang in the margin, so every paragraph lines up
 - Picks up right where you left off, down to your place in the chapter
 
 ## Screenshots

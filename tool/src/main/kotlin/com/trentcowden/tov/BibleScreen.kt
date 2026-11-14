@@ -143,7 +143,7 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                         LightBarButton.Text(
                             text = state.reference.ifEmpty { "Loading…" },
                             onClick = {
-                                navigateTo({ activity -> BookListScreen(activity) }) { ref ->
+                                navigateTo({ activity -> SearchScreen(activity) }) { ref ->
                                     viewModel.goTo(ref.book, ref.chapter)
                                 }
                             },
