@@ -3,6 +3,9 @@ package com.trentcowden.tov
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -67,6 +70,7 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                 fontSize = LightThemeTokens.typography.superfine.fontSize.scaledForScreen(),
                 color = colors.contentSecondary,
             )
+            val gutterNumberStyle = paragraphStyle.merge(verseNumberStyle)
 
             Column(
                 modifier = Modifier
@@ -80,7 +84,7 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                         .fillMaxWidth()
                         // Pad only the start: LightScrollView already reserves a gutter
                         // on the end for its scroll bar, which should sit at the edge.
-                        .padding(start = 1f.gridUnitsAsDp(), top = 1f.gridUnitsAsDp())
+                        .padding(start = PAGE_MARGIN_UNITS.gridUnitsAsDp(), top = 1f.gridUnitsAsDp())
                 ) {
                     // A Psalm title, in the quieter secondary color like the verse numbers.
                     state.title?.let { title ->
@@ -88,20 +92,38 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                             text = title,
                             variant = LightTextVariant.Paragraph,
                             lighten = true,
+                            // Line up with the paragraph text, past the verse-number gutter.
+                            modifier = Modifier.padding(start = GUTTER_UNITS.gridUnitsAsDp()),
                         )
                         Spacer(modifier = Modifier.height(PARAGRAPH_GAP_UNITS.gridUnitsAsDp()))
                     }
 
                     val paragraphs = chapterToParagraphs(state.verses, verseNumberStyle)
                     paragraphs.forEachIndexed { index, paragraph ->
-                        // Plain Text rather than LightText, which only takes a String:
-                        // verse numbers need their own span style. Styled to match
-                        // LightTextVariant.Paragraph.
-                        Text(
-                            text = paragraph,
-                            style = paragraphStyle,
-                            color = colors.content,
-                        )
+                        // A verse number that opens a paragraph hangs in the gutter, so
+                        // every paragraph's text starts at the same edge.
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = paragraph.leadingVerse?.toString() ?: "",
+                                style = gutterNumberStyle,
+                                textAlign = TextAlign.End,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier
+                                    .width(GUTTER_UNITS.gridUnitsAsDp())
+                                    .padding(end = GUTTER_GAP_UNITS.gridUnitsAsDp())
+                                    .alignByBaseline(),
+                            )
+                            // Plain Text rather than LightText, which only takes a String:
+                            // inline verse numbers need their own span style. Styled to
+                            // match LightTextVariant.Paragraph.
+                            Text(
+                                text = paragraph.text,
+                                style = paragraphStyle,
+                                color = colors.content,
+                                modifier = Modifier.weight(1f).alignByBaseline(),
+                            )
+                        }
                         if (index < paragraphs.lastIndex) {
                             Spacer(modifier = Modifier.height(PARAGRAPH_GAP_UNITS.gridUnitsAsDp()))
                         }
@@ -186,3 +208,9 @@ private fun TextStyle.scaledForScreen(): TextStyle = copy(
 )
 
 private const val PARAGRAPH_GAP_UNITS = 0.75f
+
+// Left edge: a small page margin, then a gutter for verse numbers that open a
+// paragraph. The gutter fits three-digit numbers (Psalm 119:176) plus a small gap.
+private const val PAGE_MARGIN_UNITS = 0.5f
+private const val GUTTER_UNITS = 1.75f
+private const val GUTTER_GAP_UNITS = 0.25f
