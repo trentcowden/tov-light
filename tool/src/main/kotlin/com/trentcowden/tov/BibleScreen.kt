@@ -1,9 +1,9 @@
 package com.trentcowden.tov
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,16 +12,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.platform.LocalDensity
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.SealedLightActivity
@@ -65,12 +63,11 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
 
         LightTheme(colors = themeColors) {
             val colors = LightThemeTokens.colors
-            val paragraphStyle = LightThemeTokens.typography.paragraph.scaledForScreen()
-            val verseNumberStyle = SpanStyle(
-                fontSize = LightThemeTokens.typography.superfine.fontSize.scaledForScreen(),
-                color = colors.contentSecondary,
-            )
-            val gutterNumberStyle = paragraphStyle.merge(verseNumberStyle)
+            // The gutter number sits in a box one paragraph line tall, centered, so it
+            // lines up with the middle of the paragraph's first line.
+            val firstLineHeight = with(LocalDensity.current) {
+                LightThemeTokens.typography.paragraph.lineHeight.value.designVerticalPxToSp().toDp()
+            }
 
             Column(
                 modifier = Modifier
@@ -98,30 +95,31 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                         Spacer(modifier = Modifier.height(PARAGRAPH_GAP_UNITS.gridUnitsAsDp()))
                     }
 
-                    val paragraphs = chapterToParagraphs(state.verses, verseNumberStyle)
+                    val paragraphs = chapterToParagraphs(state.verses)
                     paragraphs.forEachIndexed { index, paragraph ->
                         // A verse number that opens a paragraph hangs in the gutter, so
                         // every paragraph's text starts at the same edge.
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = paragraph.leadingVerse?.toString() ?: "",
-                                style = gutterNumberStyle,
-                                textAlign = TextAlign.End,
-                                maxLines = 1,
-                                softWrap = false,
+                            Box(
+                                contentAlignment = Alignment.CenterEnd,
                                 modifier = Modifier
                                     .width(GUTTER_UNITS.gridUnitsAsDp())
-                                    .padding(end = GUTTER_GAP_UNITS.gridUnitsAsDp())
-                                    .alignByBaseline(),
-                            )
-                            // Plain Text rather than LightText, which only takes a String:
-                            // inline verse numbers need their own span style. Styled to
-                            // match LightTextVariant.Paragraph.
-                            Text(
+                                    .height(firstLineHeight)
+                                    .padding(end = GUTTER_GAP_UNITS.gridUnitsAsDp()),
+                            ) {
+                                paragraph.leadingVerse?.let {
+                                    LightText(
+                                        text = it.toString(),
+                                        variant = LightTextVariant.Superfine,
+                                        lighten = true,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                            LightText(
                                 text = paragraph.text,
-                                style = paragraphStyle,
-                                color = colors.content,
-                                modifier = Modifier.weight(1f).alignByBaseline(),
+                                variant = LightTextVariant.Paragraph,
+                                modifier = Modifier.weight(1f),
                             )
                         }
                         if (index < paragraphs.lastIndex) {
@@ -194,23 +192,10 @@ private fun RestoreAndTrackScroll(
 private const val RESTORE_TIMEOUT_MS = 1_000L
 private const val SCROLL_SAVE_DEBOUNCE_MS = 400L
 
-// The SDK's typography is in design pixels; LightText scales it to the screen with an
-// internal helper. These do the same using the public px→sp conversion.
-@Composable
-private fun TextUnit.scaledForScreen(): TextUnit =
-    if (this == TextUnit.Unspecified) this else value.designVerticalPxToSp()
-
-@Composable
-private fun TextStyle.scaledForScreen(): TextStyle = copy(
-    fontSize = fontSize.scaledForScreen(),
-    lineHeight = lineHeight.scaledForScreen(),
-    letterSpacing = letterSpacing.scaledForScreen(),
-)
-
 private const val PARAGRAPH_GAP_UNITS = 0.75f
 
 // Left edge: a small page margin, then a gutter for verse numbers that open a
 // paragraph. The gutter fits three-digit numbers (Psalm 119:176) plus a small gap.
 private const val PAGE_MARGIN_UNITS = 0.5f
-private const val GUTTER_UNITS = 1.75f
-private const val GUTTER_GAP_UNITS = 0.25f
+private const val GUTTER_UNITS = 2f
+private const val GUTTER_GAP_UNITS = 0.5f
