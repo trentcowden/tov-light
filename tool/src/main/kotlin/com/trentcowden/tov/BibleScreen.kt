@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
@@ -97,31 +98,47 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
 
                     val paragraphs = chapterToParagraphs(state.verses)
                     paragraphs.forEachIndexed { index, paragraph ->
-                        // A verse number that opens a paragraph hangs in the gutter, so
-                        // every paragraph's text starts at the same edge.
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Box(
-                                contentAlignment = Alignment.CenterEnd,
-                                modifier = Modifier
-                                    .width(GUTTER_UNITS.gridUnitsAsDp())
-                                    .height(firstLineHeight)
-                                    .padding(end = GUTTER_GAP_UNITS.gridUnitsAsDp()),
-                            ) {
-                                paragraph.leadingVerse?.let {
+                        HangingParagraph(
+                            gutter = {
+                                // A verse number that opens a paragraph hangs in the
+                                // gutter, so every paragraph's text starts at the same edge.
+                                Box(
+                                    contentAlignment = Alignment.CenterEnd,
+                                    modifier = Modifier
+                                        .width(GUTTER_UNITS.gridUnitsAsDp())
+                                        .height(firstLineHeight)
+                                        .padding(end = GUTTER_GAP_UNITS.gridUnitsAsDp()),
+                                ) {
+                                    paragraph.leadingVerse?.let {
+                                        LightText(
+                                            text = it.toString(),
+                                            variant = LightTextVariant.Superfine,
+                                            lighten = true,
+                                            maxLines = 1,
+                                            modifier = Modifier.wrapContentWidth(
+                                                align = Alignment.End,
+                                                unbounded = true,
+                                            ),
+                                        )
+                                    }
+                                }
+                            },
+                            quote = paragraph.leadingQuote?.let { quote ->
+                                {
                                     LightText(
-                                        text = it.toString(),
-                                        variant = LightTextVariant.Superfine,
-                                        lighten = true,
+                                        text = quote,
+                                        variant = LightTextVariant.Paragraph,
                                         maxLines = 1,
                                     )
                                 }
-                            }
-                            LightText(
-                                text = paragraph.text,
-                                variant = LightTextVariant.Paragraph,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                            },
+                            text = {
+                                LightText(
+                                    text = paragraph.text,
+                                    variant = LightTextVariant.Paragraph,
+                                )
+                            },
+                        )
                         if (index < paragraphs.lastIndex) {
                             Spacer(modifier = Modifier.height(PARAGRAPH_GAP_UNITS.gridUnitsAsDp()))
                         }
@@ -155,6 +172,39 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                     ),
                 )
             }
+        }
+    }
+}
+
+/**
+ * Lays out one paragraph: [gutter] on the left, then [text] filling the rest. An
+ * opening [quote] hangs just left of the text edge, in the gap after the gutter, so
+ * the letters line up with unquoted paragraphs and the verse numbers stay put.
+ * The quote and text are both placed at the top, so their first lines share a baseline.
+ */
+@Composable
+private fun HangingParagraph(
+    gutter: @Composable () -> Unit,
+    quote: (@Composable () -> Unit)?,
+    text: @Composable () -> Unit,
+) {
+    Layout(
+        contents = listOf(gutter, quote ?: {}, text),
+        modifier = Modifier.fillMaxWidth(),
+    ) { (gutterMeasurables, quoteMeasurables, textMeasurables), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val gutterPlaceable = gutterMeasurables.single().measure(loose)
+        val quotePlaceable = quoteMeasurables.singleOrNull()?.measure(loose)
+        val textX = gutterPlaceable.width
+        val textPlaceable = textMeasurables.single()
+            .measure(loose.copy(maxWidth = (constraints.maxWidth - textX).coerceAtLeast(0)))
+        val quoteWidth = quotePlaceable?.width ?: 0
+        val height = maxOf(gutterPlaceable.height, textPlaceable.height)
+
+        layout(constraints.maxWidth, height) {
+            gutterPlaceable.placeRelative(0, 0)
+            quotePlaceable?.placeRelative(textX - quoteWidth, 0)
+            textPlaceable.placeRelative(textX, 0)
         }
     }
 }
@@ -195,7 +245,9 @@ private const val SCROLL_SAVE_DEBOUNCE_MS = 400L
 private const val PARAGRAPH_GAP_UNITS = 0.75f
 
 // Left edge: a small page margin, then a gutter for verse numbers that open a
-// paragraph. The gutter fits three-digit numbers (Psalm 119:176) plus a small gap.
-private const val PAGE_MARGIN_UNITS = 0.5f
-private const val GUTTER_UNITS = 2f
-private const val GUTTER_GAP_UNITS = 0.5f
+// paragraph. The gap after the number is wide enough for a hanging opening quote
+// plus breathing room, so numbers sit at the same place whether or not one follows.
+// Three-digit numbers (Psalm 119:176) may reach into the page margin.
+private const val PAGE_MARGIN_UNITS = 0.25f
+private const val GUTTER_UNITS = 2.25f
+private const val GUTTER_GAP_UNITS = 1f

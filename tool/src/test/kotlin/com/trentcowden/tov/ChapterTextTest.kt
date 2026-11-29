@@ -54,4 +54,22 @@ class ChapterTextTest {
         assertEquals(1, paragraphs(verse(1, "End.\n\n")).size)
         assertEquals(emptyList(), paragraphs())
     }
+
+    @Test fun `opening quotes are split off to hang`() {
+        val result = chapterToParagraphs(
+            listOf(
+                verse(1, "Then he said:\n\n"),
+                verse(2, "“Come now, let us reason. ‘Who’ asked?\n\n"),
+                verse(3, "‘And he said.’ "),
+            ),
+        )
+        assertEquals(
+            listOf(
+                Paragraph(1, "Then he said:", null),
+                Paragraph(2, "Come now, let us reason. ‘Who’ asked?", "“"),
+                Paragraph(3, "And he said.’", "‘"),
+            ),
+            result,
+        )
+    }
 }

@@ -6,8 +6,13 @@ import com.trentcowden.tov.data.Verse
  * One display paragraph. [leadingVerse] is the number of the verse that opens it, if
  * any; the screen draws it in the left gutter. Verses that begin mid-paragraph get no
  * number, so [text] is plain prose.
+ *
+ * [leadingQuote] holds any opening quote marks split off the front of [text], so the
+ * screen can hang them to the left of the text edge.
  */
-data class Paragraph(val leadingVerse: Int?, val text: String)
+data class Paragraph(val leadingVerse: Int?, val text: String, val leadingQuote: String? = null)
+
+private const val OPENING_QUOTES = "“‘"
 
 /**
  * Turns a chapter's verses into display paragraphs.
@@ -34,7 +39,12 @@ fun chapterToParagraphs(verses: List<Verse>): List<Paragraph> {
             // The paragraph opens a verse if a verse starts before its first character.
             val first = (start until end).first { !chapter[it].isWhitespace() }
             val leading = (start..first).lastOrNull { it in verseStarts }?.let { verseStarts[it] }
-            paragraphs += Paragraph(leading, body)
+            val quote = body.takeWhile { it in OPENING_QUOTES }
+            paragraphs += Paragraph(
+                leadingVerse = leading,
+                text = body.substring(quote.length),
+                leadingQuote = quote.ifEmpty { null },
+            )
         }
         start = end + 2
     }
