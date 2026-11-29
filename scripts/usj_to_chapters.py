@@ -149,6 +149,7 @@ CLEANUPS = [
     (re.compile(r"\s+([,;:?!)])"), r"\1"),          # 1SA 8:19 'Nevertheless ,'
     (re.compile(r"([(“‘])\s+"), r"\1"),             # space after an opening bracket or quote
     (re.compile(r"([a-z][.!?])([A-Z])"), r"\1 \2"), # JDG 16:14 'web.Then'
+    (re.compile(r"([,.;:?!])([“‘])"), r"\1 \2"),    # ACT 26:14 'Hebrew,‘Saul': space lost with a dropped footnote
 ]
 
 
