@@ -15,6 +15,18 @@ A minimalist Bible reader for the Light Phone, based on my iOS app Tov. Built wi
 
 <img src="screenshots/1-reader.png" width="240" alt="Reading Matthew 6" /> <img src="screenshots/2-search.png" width="240" alt="Typing ps 23 to go to Psalm 23" /> <img src="screenshots/3-psalm.png" width="240" alt="Psalm 23 with its title" /> <img src="screenshots/4-books.png" width="240" alt="Book list" />
 
+## Installing
+
+Side-load only for now. Tov isn't in Light's Tool Library yet.
+
+Turn on USB debugging in Android's own settings (**Developer options → USB debugging**), not LightOS's. Then download the APK from [Releases](../../releases) and either drop it on [Light Phone Manager](https://github.com/greghare/light-phone-manager), or run:
+
+```sh
+adb install -r tov-*.apk
+```
+
+To update, install the new APK the same way. No need to uninstall first.
+
 ## Bible text
 
 The Holy Bible, Berean Standard Bible, BSB is produced in cooperation with Bible Hub, Discovery Bible, OpenBible.com, and the Berean Bible Translation Committee. This text of God's Word has been dedicated to the public domain.
