@@ -76,7 +76,12 @@ kotlin {
 }
 
 dependencies {
-    implementation(project(":sdk:client"))
+    // sdk:ui bundles a QR scanner (ML Kit and CameraX). Tov never scans, so leave it out:
+    // the APK is 6 MB without it and 28 MB with.
+    implementation(project(":sdk:client")) {
+        exclude(group = "com.google.mlkit")
+        exclude(group = "androidx.camera")
+    }
     testImplementation(libs.kotlin.test)
     ksp(libs.androidx.room.compiler)
 }
