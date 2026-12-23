@@ -82,7 +82,7 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                         .fillMaxWidth()
                         // Pad only the start: LightScrollView already reserves a gutter
                         // on the end for its scroll bar, which should sit at the edge.
-                        .padding(start = PAGE_MARGIN_UNITS.gridUnitsAsDp(), top = 1f.gridUnitsAsDp())
+                        .padding(start = PAGE_MARGIN_UNITS.gridUnitsAsDp())
                 ) {
                     // A Psalm title, in the quieter secondary color like the verse numbers.
                     state.title?.let { title ->
