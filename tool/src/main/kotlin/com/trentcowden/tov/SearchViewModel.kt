@@ -23,7 +23,7 @@ class SearchViewModel(private val db: BibleDb) : LightViewModel<BibleRef>() {
         super.onScreenShow(screen)
         if (_chapters.value.isEmpty()) viewModelScope.launch {
             _chapters.value = db.verseDao().books().flatMap { book ->
-                (1..book.chapterCount).map { ChapterEntry(BibleRef(book.book, it), "${book.bookName} $it") }
+                (1..book.chapters).map { ChapterEntry(BibleRef(book.book, it), "${book.name} $it") }
             }
         }
     }

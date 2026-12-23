@@ -77,12 +77,12 @@ class BibleViewModel(
         viewModelScope.launch { positionStore.save(ref, px) }
     }
 
-    private suspend fun chapterCount(book: Int) = db.verseDao().chapterCount(book)
+    private suspend fun chapterCount(book: Int) = db.verseDao().book(book).chapters
 
     // Room suspend queries are main-safe, so no Dispatchers.IO needed.
     private suspend fun load(requested: BibleRef, scrollPx: Int = 0) {
-        val lastInBook = chapterCount(requested.book)
-        val target = requested.copy(chapter = requested.chapter.coerceIn(1, lastInBook))
+        val book = db.verseDao().book(requested.book)
+        val target = requested.copy(chapter = requested.chapter.coerceIn(1, book.chapters))
         val verses = db.verseDao().chapter(target.book, target.chapter)
         val title = db.verseDao().chapterTitle(target.book, target.chapter)
 
@@ -91,12 +91,12 @@ class BibleViewModel(
         this.scrollPx = if (target == requested) scrollPx else 0
         _state.value = ChapterState(
             ref = target,
-            reference = verses.firstOrNull()?.let { "${it.bookName} ${it.chapter}" } ?: "",
+            reference = "${book.name} ${target.chapter}",
             title = title,
             verses = verses,
             // Chevrons hide only at the two ends of the whole Bible.
             hasPrevious = !ChapterNav.isFirst(target),
-            hasNext = !ChapterNav.isLast(target, lastInBook),
+            hasNext = !ChapterNav.isLast(target, book.chapters),
         )
         positionStore.save(target, this.scrollPx)   // remember where we are for next launch
     }

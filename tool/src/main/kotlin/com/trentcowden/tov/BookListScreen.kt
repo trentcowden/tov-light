@@ -65,7 +65,7 @@ class BookListScreen(sealedActivity: SealedLightActivity) :
                 ) {
                     books.forEach { book ->
                         LightText(
-                            text = book.bookName,
+                            text = book.name,
                             variant = LightTextVariant.Copy,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -75,7 +75,7 @@ class BookListScreen(sealedActivity: SealedLightActivity) :
                                     // go back again with the full ref so BibleScreen loads it.
                                     navigateTo(
                                         { activity ->
-                                            ChapterListScreen(activity, book.bookName, book.chapterCount)
+                                            ChapterListScreen(activity, book.name, book.chapters)
                                         },
                                     ) { chapter ->
                                         goBack(BibleRef(book.book, chapter))

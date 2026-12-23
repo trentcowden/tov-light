@@ -30,7 +30,7 @@ Tov is a minimalist, offline Bible reader (Berean Standard Bible) for the Light 
 - `SearchScreen` / `SearchResultsScreen` / `ChapterSearch.kt`: type a reference like "ps 23" to jump to it (fuzzy matching). A clear winner opens directly, ties go to the results list.
 - `BookListScreen` / `ChapterListScreen`: browse the table of contents.
 - `ChapterNav.kt`: next/previous chapter across book boundaries.
-- `data/`: Room `BibleDb` (read-only, seeded from `assets/bible.db`), shared via `BibleDbHolder`. `ReadingPositionStore` keeps the reading position in the SDK's DataStore, separate from the Bible DB.
+- `data/`: Room `BibleDb` (read-only, seeded from `assets/bible.bin`), shared via `BibleDbHolder`. `ReadingPositionStore` keeps the reading position in the SDK's DataStore, separate from the Bible DB.
 
 Screens extend `LightScreen<Result, VM>` and navigate with `navigateTo({ SomeScreen(it) }) { result -> ... }`. Keep pure logic (parsing, navigation, search) in plain functions/objects so it can be unit-tested without Android; tests live in `tool/src/test/`.
 
@@ -40,11 +40,13 @@ Screens extend `LightScreen<Result, VM>` and navigate with `navigateTo({ SomeScr
 - Size spacing in Light grid units (`x.gridUnitsAsDp()`), not raw dp. Name the values as constants (`PARAGRAPH_GAP_UNITS` etc.).
 - The SDK opens Light's keyboard app for text entry when the phone has one. It can't update its title or buttons while you type, and only returns the text at the end. Live hints are fine as an extra on the embedded keyboard, but submitting must work without them.
 - Secondary or quiet text uses `lighten = true`.
-- The tool is portrait-locked, needs no permissions, and works fully offline (`tool/lighttool.toml`). Keep it that way: no network, analytics, or new permissions. Light's `TOOL_GUIDELINES.md` applies (intentional use, privacy, no ads).
+- The tool is portrait-locked, asks for no permissions (the SDK adds some of its own to every APK), and works fully offline (`tool/lighttool.toml`). Keep it that way: no network, analytics, or new permissions. Light's `TOOL_GUIDELINES.md` applies (intentional use, privacy, no ads).
 
 ## Bible text pipeline
 
-BSB USJ download → `scripts/usj_to_chapters.py` → `chapters.json` → `scripts/build_bible_db.py` → `tool/src/main/assets/bible.db`.
+BSB USJ download → `scripts/usj_to_chapters.py` → `chapters.json` → `scripts/build_bible_db.py` → `tool/src/main/assets/bible.bin`.
+
+The database is named `.bin` because Light's build server rejects `.db` assets, and must stay under 5 MiB (`BibleDbAssetTest` checks both).
 
 Any change to the text or the DB schema must:
 
@@ -52,7 +54,7 @@ Any change to the text or the DB schema must:
 2. Bump `BibleDb.VERSION` in `tool/src/main/kotlin/com/trentcowden/tov/data/BibleDb.kt`.
 3. Run `python3 scripts/build_bible_db.py`, which stamps `VERSION` into the DB's `user_version`.
 
-`BibleDbAssetTest` fails if the asset and `VERSION` disagree. Column names in `build_bible_db.py` must match the `@Entity` classes (`Verse`, `ChapterTitle`). Room checks the schema when it opens the database. Don't hand-edit `bible.db` or `chapters.json`.
+`BibleDbAssetTest` fails if the asset and `VERSION` disagree. Column names in `build_bible_db.py` must match the `@Entity` classes (`Verse`, `Book`, `ChapterTitle`). Room checks the schema when it opens the database. Don't hand-edit `bible.bin` or `chapters.json`.
 
 ## Commits and docs
 

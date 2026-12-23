@@ -2,7 +2,7 @@ package com.trentcowden.tov
 
 import androidx.lifecycle.viewModelScope
 import com.trentcowden.tov.data.BibleDb
-import com.trentcowden.tov.data.BookInfo
+import com.trentcowden.tov.data.Book
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SimpleLightScreen
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -11,8 +11,8 @@ import kotlinx.coroutines.launch
 
 class BookListViewModel(private val db: BibleDb) : LightViewModel<BibleRef>() {
 
-    private val _books = MutableStateFlow<List<BookInfo>>(emptyList())
-    val books: StateFlow<List<BookInfo>> = _books
+    private val _books = MutableStateFlow<List<Book>>(emptyList())
+    val books: StateFlow<List<Book>> = _books
 
     /**
      * The list's scroll offset when a book was opened. The screen's own scroll state

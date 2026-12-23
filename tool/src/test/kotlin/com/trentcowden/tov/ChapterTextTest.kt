@@ -7,8 +7,7 @@ import kotlin.test.assertEquals
 class ChapterTextTest {
 
     private fun verse(number: Int, text: String) = Verse(
-        id = number, book = 1, bookId = "GEN", bookName = "Genesis",
-        chapter = 1, verse = number, text = text,
+        id = number, book = 1, chapter = 1, verse = number, text = text,
     )
 
     /** (leading verse, text) pairs, for compact assertions. */
