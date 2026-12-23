@@ -1,6 +1,7 @@
 package com.trentcowden.tov
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -12,6 +13,7 @@ import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightTextInputEditor
 import com.thelightphone.sdk.ui.LightTheme
 import com.thelightphone.sdk.ui.LightThemeController
+import com.thelightphone.sdk.ui.LocalExternalTextEntry
 import com.trentcowden.tov.data.BibleDbHolder
 
 /**
@@ -38,36 +40,42 @@ class SearchScreen(sealedActivity: SealedLightActivity) :
         val best = matches.firstOrNull()
 
         LightTheme(colors = themeColors) {
-            LightTextInputEditor(
-                title = when {
-                    queryText.isBlank() -> "Go to chapter"
-                    best == null -> "No matches"
-                    else -> best.label
-                },
-                state = viewModel.query,
-                onSubmit = { best?.let { goBack(it.ref) } },
-                onBack = { goBack() },
-                keyboardOptionsFlow = keyboardOptions,
-                submitLabel = "GO",
-                singleLine = true,
-                leftBottomBarItem = LightBarButton.LightIcon(
-                    icon = LightIcons.LIST,
-                    contentDescription = "Books",
-                    onClick = {
-                        navigateTo({ activity -> BookListScreen(activity) }) { ref -> goBack(ref) }
+            // Stay on the embedded keyboard. The SDK would otherwise open a keyboard app when
+            // the phone has one, and that can't show the best match in the title as you type:
+            // the text only comes back once you hit GO.
+            CompositionLocalProvider(LocalExternalTextEntry provides null) {
+                LightTextInputEditor(
+                    title = when {
+                        queryText.isBlank() -> "Go to chapter"
+                        best == null -> "No matches"
+                        else -> best.label
                     },
-                ),
-                rightBottomBarItem = LightBarButton.LightIcon(
-                    icon = LightIcons.ELLIPSES,
-                    contentDescription = "All matches",
-                    enabled = matches.isNotEmpty(),
-                    onClick = {
-                        navigateTo({ activity -> SearchResultsScreen(activity, queryText, matches) }) { ref ->
-                            goBack(ref)
-                        }
-                    },
-                ),
-            )
+                    state = viewModel.query,
+                    onSubmit = { best?.let { goBack(it.ref) } },
+                    onBack = { goBack() },
+                    keyboardOptionsFlow = keyboardOptions,
+                    submitLabel = "GO",
+                    singleLine = true,
+                    autoCapitalize = false,
+                    leftBottomBarItem = LightBarButton.LightIcon(
+                        icon = LightIcons.LIST,
+                        contentDescription = "Books",
+                        onClick = {
+                            navigateTo({ activity -> BookListScreen(activity) }) { ref -> goBack(ref) }
+                        },
+                    ),
+                    rightBottomBarItem = LightBarButton.LightIcon(
+                        icon = LightIcons.ELLIPSES,
+                        contentDescription = "All matches",
+                        enabled = matches.isNotEmpty(),
+                        onClick = {
+                            navigateTo({ activity -> SearchResultsScreen(activity, queryText, matches) }) { ref ->
+                                goBack(ref)
+                            }
+                        },
+                    ),
+                )
+            }
         }
     }
 }
