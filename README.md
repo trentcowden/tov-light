@@ -4,7 +4,7 @@ A minimalist Bible reader for the Light Phone, based on my iOS app Tov. Built wi
 
 ## Features
 
-- Berean Standard Bible, fully offline, no permissions
+- Berean Standard Bible, fully offline
 - Clean layout: no indents, verse numbers and opening quotes hang in the margin
 - Psalm titles shown above verse 1
 - Prev / next chapter buttons in the bottom bar
@@ -25,7 +25,11 @@ Turn on USB debugging in Android's own settings (**Developer options → USB deb
 adb install -r tov-*.apk
 ```
 
-To update, install the new APK the same way. No need to uninstall first.
+To update, install the new APK the same way. No need to uninstall first. Uninstalling deletes your reading position.
+
+## Privacy
+
+Everything stays on the phone. No accounts, analytics or ads. Tov never goes online and asks for no permissions, though Android lists a few that the Light SDK adds to every tool.
 
 ## Bible text
 
@@ -45,6 +49,10 @@ The tool lives in [`tool/`](tool). Everything else is the upstream Light SDK, un
 
 1. Download the BSB in USJ format from [berean.bible](https://berean.bible/downloads.htm), unzip it outside the repo, and run `python3 scripts/usj_to_chapters.py path/to/bsb_usj`. Review the `chapters.json` diff.
 2. Bump `VERSION` in [`BibleDb.kt`](tool/src/main/kotlin/com/trentcowden/tov/data/BibleDb.kt).
-3. Run `python3 scripts/build_bible_db.py` to rebuild `tool/src/main/assets/bible.db`.
+3. Run `python3 scripts/build_bible_db.py` to rebuild `tool/src/main/assets/bible.bin`.
 
 Existing installs replace their database on next launch. Reading position is stored separately and survives.
+
+## Credits
+
+Unofficial; not affiliated with The Light Phone, Inc.
