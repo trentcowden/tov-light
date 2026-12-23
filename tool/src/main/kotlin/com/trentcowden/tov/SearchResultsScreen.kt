@@ -29,8 +29,8 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 
 /**
- * Every chapter matching the search, best first. No ViewModel: the search screen hands
- * in the matches, and the only job is to return the tapped chapter via goBack(ref).
+ * Every chapter matching the search, best first, for when no single one stands out. No
+ * ViewModel: the search screen hands in the matches, and the only job is to return the tapped chapter via goBack(ref).
  */
 class SearchResultsScreen(
     sealedActivity: SealedLightActivity,

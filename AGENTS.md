@@ -27,7 +27,7 @@ Tov is a minimalist, offline Bible reader (Berean Standard Bible) for the Light 
 
 - `BibleScreen` / `BibleViewModel`: the `@InitialScreen` reader. Draws one chapter, bottom bar with prev / title / next, saves and restores scroll position.
 - `ChapterText.kt`: `chapterToParagraphs()` turns verses into display paragraphs (gutter verse numbers, hanging opening quotes).
-- `SearchScreen` / `SearchResultsScreen` / `ChapterSearch.kt`: type a reference like "ps 23" to jump to it (fuzzy matching).
+- `SearchScreen` / `SearchResultsScreen` / `ChapterSearch.kt`: type a reference like "ps 23" to jump to it (fuzzy matching). A clear winner opens directly, ties go to the results list.
 - `BookListScreen` / `ChapterListScreen`: browse the table of contents.
 - `ChapterNav.kt`: next/previous chapter across book boundaries.
 - `data/`: Room `BibleDb` (read-only, seeded from `assets/bible.db`), shared via `BibleDbHolder`. `ReadingPositionStore` keeps the reading position in the SDK's DataStore, separate from the Bible DB.
@@ -38,6 +38,7 @@ Screens extend `LightScreen<Result, VM>` and navigate with `navigateTo({ SomeScr
 
 - Use the Light SDK's components and tokens (`LightText`, `LightTextVariant`, `LightBottomBar`, `LightScrollView`, `LightTheme`, `LightThemeTokens`, `LightIcons`), not raw Material components or hard-coded colors and sizes.
 - Size spacing in Light grid units (`x.gridUnitsAsDp()`), not raw dp. Name the values as constants (`PARAGRAPH_GAP_UNITS` etc.).
+- The SDK opens Light's keyboard app for text entry when the phone has one. It can't update its title or buttons while you type, and only returns the text at the end. Live hints are fine as an extra on the embedded keyboard, but submitting must work without them.
 - Secondary or quiet text uses `lighten = true`.
 - The tool is portrait-locked, needs no permissions, and works fully offline (`tool/lighttool.toml`). Keep it that way: no network, analytics, or new permissions. Light's `TOOL_GUIDELINES.md` applies (intentional use, privacy, no ads).
 
