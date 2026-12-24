@@ -8,12 +8,12 @@ A minimalist Bible reader for the Light Phone, based on my iOS app Tov. Built wi
 - Clean layout: no indents, verse numbers and opening quotes hang in the margin
 - Psalm titles shown above verse 1
 - Prev / next chapter buttons in the bottom bar
-- Tap the title to go anywhere: type a reference like "ps 23" or "1co13", or browse by book
+- Tap the title to go anywhere: scroll the list of books, or type to narrow it, like "ps 23" or "1co13"
 - Remembers your chapter and scroll position
 
 ## Screenshots
 
-<img src="screenshots/1-reader.png" width="240" alt="Reading Matthew 6" /> <img src="screenshots/2-search.png" width="240" alt="Typing ps 23 to go to Psalm 23" /> <img src="screenshots/3-psalm.png" width="240" alt="Psalm 23 with its title" /> <img src="screenshots/4-books.png" width="240" alt="Book list" />
+<img src="screenshots/1-reader.png" width="240" alt="Reading Matthew 6" /> <img src="screenshots/2-search.png" width="240" alt="Typing jo lists Joshua, Job, Joel and Jonah" /> <img src="screenshots/3-psalm.png" width="240" alt="Psalm 23 with its title" /> <img src="screenshots/4-books.png" width="240" alt="Book list" />
 
 ## Installing
 

@@ -27,8 +27,8 @@ Tov is a minimalist, offline Bible reader (Berean Standard Bible) for the Light 
 
 - `BibleScreen` / `BibleViewModel`: the `@InitialScreen` reader. Draws one chapter, bottom bar with prev / title / next, saves and restores scroll position.
 - `ChapterText.kt`: `chapterToParagraphs()` turns verses into display paragraphs (gutter verse numbers, hanging opening quotes).
-- `SearchScreen` / `SearchResultsScreen` / `ChapterSearch.kt`: type a reference like "ps 23" to jump to it (fuzzy matching). A clear winner opens directly, ties go to the results list.
-- `BookListScreen` / `ChapterListScreen`: browse the table of contents.
+- `SearchScreen` / `SearchField.kt` / `BibleSearch.kt`: one page for going anywhere. A search field over the list of books, which narrows as you type (fuzzy matching). Names list books, a number after the name lists chapters ("ps 23"). Scrolling hides the keyboard.
+- `ChapterListScreen`: the grid of chapters in a book.
 - `ChapterNav.kt`: next/previous chapter across book boundaries.
 - `data/`: Room `BibleDb` (read-only, seeded from `assets/bible.bin`), shared via `BibleDbHolder`. `ReadingPositionStore` keeps the reading position in the SDK's DataStore, separate from the Bible DB.
 
@@ -38,7 +38,7 @@ Screens extend `LightScreen<Result, VM>` and navigate with `navigateTo({ SomeScr
 
 - Use the Light SDK's components and tokens (`LightText`, `LightTextVariant`, `LightBottomBar`, `LightScrollView`, `LightTheme`, `LightThemeTokens`, `LightIcons`), not raw Material components or hard-coded colors and sizes.
 - Size spacing in Light grid units (`x.gridUnitsAsDp()`), not raw dp. Name the values as constants (`PARAGRAPH_GAP_UNITS` etc.).
-- The SDK opens Light's keyboard app for text entry when the phone has one. It can't update its title or buttons while you type, and only returns the text at the end. Live hints are fine as an extra on the embedded keyboard, but submitting must work without them.
+- The search page places the SDK's embedded keyboard (`LightEmbeddedLp3Keyboard`) itself, so the list can follow each keystroke. Light's `editText` and `LightTextInputEditor` can't do that: they fill the screen, and open Light's keyboard app when the phone has one, which only returns the text at the end. Use `editText` for any ordinary text entry. After an SDK update, check that search still types.
 - Secondary or quiet text uses `lighten = true`.
 - The tool is portrait-locked, asks for no permissions (the SDK adds some of its own to every APK), and works fully offline (`tool/lighttool.toml`). Keep it that way: no network, analytics, or new permissions. Light's `TOOL_GUIDELINES.md` applies (intentional use, privacy, no ads).
 
