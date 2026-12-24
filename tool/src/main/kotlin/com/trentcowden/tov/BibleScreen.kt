@@ -84,6 +84,9 @@ class BibleScreen(sealedActivity: SealedLightActivity) :
                         // on the end for its scroll bar, which should sit at the edge.
                         .padding(start = PAGE_MARGIN_UNITS.gridUnitsAsDp())
                 ) {
+                    // Inside the scroll view, so it scrolls away and text still reaches the top edge.
+                    Spacer(modifier = Modifier.height(TOP_SPACE_UNITS.gridUnitsAsDp()))
+
                     // A Psalm title, in the quieter secondary color like the verse numbers.
                     state.title?.let { title ->
                         LightText(
@@ -242,6 +245,7 @@ private fun RestoreAndTrackScroll(
 private const val RESTORE_TIMEOUT_MS = 1_000L
 private const val SCROLL_SAVE_DEBOUNCE_MS = 400L
 
+private const val TOP_SPACE_UNITS = 1f
 private const val PARAGRAPH_GAP_UNITS = 0.75f
 
 // Left edge: a small page margin, then a gutter for verse numbers that open a
