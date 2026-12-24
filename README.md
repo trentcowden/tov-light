@@ -13,7 +13,7 @@ A minimalist Bible reader for the Light Phone, based on my iOS app Tov. Built wi
 
 ## Screenshots
 
-<img src="screenshots/1-reader.png" width="240" alt="Reading Matthew 6" /> <img src="screenshots/2-search.png" width="240" alt="Typing jo lists Joshua, Job, Joel and Jonah" /> <img src="screenshots/3-psalm.png" width="240" alt="Psalm 23 with its title" /> <img src="screenshots/4-books.png" width="240" alt="Book list" />
+<img src="screenshots/1-reader.png" width="240" alt="Reading Matthew 6" /> <img src="screenshots/2-search.png" width="240" alt="Typing lk 2 finds Luke 2" /> <img src="screenshots/3-psalm.png" width="240" alt="Psalm 23 with its title" /> <img src="screenshots/4-books.png" width="240" alt="Book list" />
 
 ## Installing
 
