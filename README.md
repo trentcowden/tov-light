@@ -1,6 +1,8 @@
 # Tov for Light Phone
 
-A minimalist Bible reader for the Light Phone, based on my iOS app Tov. Built with the [Light SDK](https://github.com/lightphone/light-sdk).
+Tov is a minimalist, offline Bible reader for the Light Phone III. Read the Berean Standard Bible in a clean, simple layout, and search or browse to jump to any chapter.
+
+Based on my iOS app Tov. Built with the [Light SDK](https://github.com/lightphone/light-sdk).
 
 ## Features
 
